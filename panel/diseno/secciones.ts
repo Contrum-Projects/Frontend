@@ -13,6 +13,7 @@ import {
   Tags,
   TicketPercent,
   UsersRound,
+  ArrowLeft,
   type LucideIcon,
 } from 'lucide-react';
 import type { Route } from 'next';
@@ -55,6 +56,12 @@ export interface SeccionPanel {
  */
 export const SECCIONES: readonly SeccionPanel[] = [
   { texto: 'Inicio', href: '/panel', icono: House },
+  {
+    texto: 'Volver a la tienda',
+    href: '/',
+    icono: ArrowLeft,
+    enLaBarra: false,
+  },
   {
     texto: 'Pedidos',
     href: '/panel/pedidos',
