@@ -131,6 +131,15 @@ describe('Menú del panel según el rol (SCRUM-99)', () => {
     ]);
   });
 
+  it('panel · el menú lateral lleva a la tienda desde abajo, fuera de las secciones', () => {
+    ingresarComo('bodeguero');
+    mostrarPanel();
+
+    expect(textosDe(menuLateral())).not.toContain('Ir a la tienda');
+    const enlaces = screen.getAllByRole('link', { name: 'Ir a la tienda' });
+    expect(enlaces[0]).toHaveAttribute('href', '/');
+  });
+
   it('E13-H2 FE · opciones por rol: marca la sección abierta', () => {
     ingresarComo('administrador');
     navegacion.ruta = '/panel/pedidos/CP-10490';
@@ -208,13 +217,14 @@ describe('Menú del panel según el rol (SCRUM-99)', () => {
       'Reportes',
       'Personal',
       'Registro de errores',
+      'Ir a la tienda',
     ]);
     expect(
       within(hoja).getByRole('button', { name: 'Cerrar sesión' }),
     ).toBeInTheDocument();
   });
 
-  it('E13-H2 FE · opciones por rol: en celular, el bodeguero solo tiene «Cerrar sesión» en «Más»', async () => {
+  it('E13-H2 FE · opciones por rol: en celular, el bodeguero solo tiene «Ir a la tienda» y «Cerrar sesión» en «Más»', async () => {
     ingresarComo('bodeguero');
     mostrarPanel();
 
@@ -223,7 +233,7 @@ describe('Menú del panel según el rol (SCRUM-99)', () => {
     );
 
     const hoja = await screen.findByRole('dialog', { name: 'Más' });
-    expect(within(hoja).queryAllByRole('link')).toHaveLength(0);
+    expect(textosDe(hoja)).toEqual(['Ir a la tienda']);
     expect(
       within(hoja).getByRole('button', { name: 'Cerrar sesión' }),
     ).toBeInTheDocument();

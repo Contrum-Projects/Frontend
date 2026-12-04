@@ -1,5 +1,6 @@
 'use client';
 
+import { Store } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/compartido/marca/logo';
@@ -15,8 +16,8 @@ const FOCO_SOBRE_OSCURO =
 
 /**
  * Menú lateral del panel en escritorio (Figma › Panel/Menú lateral 2027:781): logo, las
- * secciones que el rol puede usar, agrupadas por área (SCRUM-157), y abajo la persona con
- * «Cerrar sesión».
+ * secciones que el rol puede usar, agrupadas por área (SCRUM-157), y abajo, fijos, «Ir a la
+ * tienda» y la persona con «Cerrar sesión».
  */
 export function MenuLateral({ className }: { className?: string }) {
   const { usuario } = useSesion();
@@ -29,7 +30,7 @@ export function MenuLateral({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'sticky top-0 h-dvh w-62 flex-col overflow-y-auto bg-marca-profundo px-4 pt-6 pb-6',
+        'sticky top-0 h-dvh w-62 flex-col overflow-y-auto bg-marca-profundo px-4 pt-6',
         className,
       )}
     >
@@ -89,8 +90,19 @@ export function MenuLateral({ className }: { className?: string }) {
         })}
       </nav>
 
-      <div className="mt-auto flex flex-col gap-2 border-t border-texto-sobre-oscuro/15 px-2 pt-4">
-        <div className="flex items-center gap-3">
+      {/* Fijo abajo: si las secciones no caben, se desplazan por detrás y esto sigue a mano */}
+      <div className="sticky bottom-0 mt-auto flex flex-col gap-2 bg-marca-profundo pt-6 pb-6">
+        <Link
+          href="/"
+          className={cn(
+            'flex min-h-11 items-center gap-3 rounded-md px-3 texto-pequeno text-texto-sobre-oscuro/85 transition-colors hover:bg-texto-sobre-oscuro/5 hover:text-texto-sobre-oscuro',
+            FOCO_SOBRE_OSCURO,
+          )}
+        >
+          <Store className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+          Ir a la tienda
+        </Link>
+        <div className="flex items-center gap-3 border-t border-texto-sobre-oscuro/15 px-2 pt-4">
           <AvatarPanel persona={usuario} />
           <div className="flex min-w-0 flex-1 flex-col text-texto-sobre-oscuro">
             <span className="truncate texto-etiqueta">

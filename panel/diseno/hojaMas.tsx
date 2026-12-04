@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { Store, X } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/compartido/ui/button';
@@ -33,7 +33,7 @@ interface HojaMasProps {
 
 /**
  * «Más» de la navegación inferior: hoja desde abajo con las demás secciones del rol, la
- * persona y «Cerrar sesión». Figma no tiene la hoja abierta: sigue el estilo de la barra.
+ * persona, «Ir a la tienda» y «Cerrar sesión». Figma no tiene la hoja abierta: sigue el estilo de la barra.
  */
 export function HojaMas({
   secciones,
@@ -130,6 +130,14 @@ export function HojaMas({
                 </span>
               </div>
             </div>
+            <Link href="/" onClick={cerrarHoja} className={CLASE_FILA}>
+              <Store
+                className="size-5 shrink-0"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+              Ir a la tienda
+            </Link>
             <button
               type="button"
               onClick={cerrar}
