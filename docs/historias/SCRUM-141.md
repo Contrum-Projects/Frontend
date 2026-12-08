@@ -42,12 +42,30 @@ Comprobado el 5-11-2026: el backend solo tiene `TIPOS_CAMPANA.CUMPLEANOS` y
 
 ## Notas de trabajo
 
+**8-12-2026 (rama `SCRUM-141-texto-oferta-cumpleanos`).** PR: https://github.com/Contrum-Projects/Frontend/pull/93
+
+La oferta no se podía activar: el
+backend exige su texto (`oferta.texto`, hasta 1000 caracteres) y la tarjeta no tenía dónde
+escribirlo, así que el `PUT` respondía 400.
+
+- Con el saludo activo, bajo «Incluir oferta» va el campo «Texto de la oferta» con contador y el
+  botón «Guardar oferta» (`panel/campanas/formularioOferta.tsx`). Guarda el saludo completo con el
+  texto. Si la oferta ya estaba activa, sigue activa.
+- Activar «Incluir oferta» sin texto guardado no llama al backend: lleva el foco al campo con el
+  aviso «Escribe la oferta y guárdala para incluirla en el saludo.». Al guardar, la oferta queda
+  activa.
+- El texto vacío y el 400 del backend se muestran junto al campo, sin perder lo escrito. Con el
+  saludo apagado, el campo no se muestra (el backend conserva el texto).
+- Textos sin diseño en Figma (por validar con el equipo): «Texto de la oferta», «Guardar oferta»
+  y el aviso de arriba. El ejemplo del campo es el del Swagger del backend.
+
 **6-11-2026 (SCRUM-150, alineación con el backend).** La tarjeta usa la API real: `GET` y `PUT
 /api/marketing/cumpleanos` (SCRUM-72), sin la API simulada. El `PUT` reemplaza todo: se envía el
 saludo completo (`activo`, `asunto`, `cuerpo`, `oferta: { activa, texto }`) con el cambio. `activo`
 nace en `true` (como se enviaba antes de poder apagarlo). El backend cuenta `programadosEsteMes` y
 `porcentajeAperturaUltimoMes`. Activar la oferta sin un texto guardado responde 400 y la tarjeta
-muestra el mensaje: no hay pantalla para escribir la oferta (sigue por definir).
+muestra el mensaje: no hay pantalla para escribir la oferta (sigue por definir). _Resuelto el
+8-12-2026: la tarjeta ya tiene el campo del texto (ver arriba)._
 
 **5-11-2026 (rama `SCRUM-141-saludo-cumpleanos`).** PR: https://github.com/Contrum-Projects/Frontend/pull/65
 
@@ -83,7 +101,7 @@ muestra el mensaje: no hay pantalla para escribir la oferta (sigue por definir).
 - Que el PATCH rechace o ignore campos que no sean `activo` o `incluyeOferta`.
 - Qué pasa con `incluyeOferta` al desactivar el saludo (¿se conserva?) y si rechaza
   `incluyeOferta: true` con el saludo inactivo.
-- Qué es la oferta del saludo (sigue por definir con la clienta). Cuando se defina, puede
-  necesitar más campos en la tarjeta.
+- Qué es la oferta del saludo (sigue por definir con la clienta). Por ahora es texto libre
+  (el backend no aplica descuentos); si se define otra cosa, puede necesitar más campos.
 - El mensaje del saludo (asunto y cuerpo) y su edición: Figma tiene «Editar mensaje», sin
   historia.

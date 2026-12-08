@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import type { SaludoCumpleanos } from '@/compartido/api/respuestas';
 import {
   formatearNumero,
@@ -15,6 +15,7 @@ import {
   useCambiarSaludoCumpleanos,
   useSaludoCumpleanos,
 } from './consultasCampanas';
+import { FormularioOferta } from './formularioOferta';
 
 const CLASES_TARJETA =
   'flex flex-col gap-3 rounded-lg border bg-card p-4 lg:p-6';
@@ -57,6 +58,17 @@ const ContenidoCumpleanos = ({ saludo }: { saludo: SaludoCumpleanos }) => {
   const guardar = (pedido: SaludoCumpleanos) => {
     if (!cambio.isPending) cambio.mutate(pedido);
   };
+  // El backend exige el texto para activar la oferta: sin uno guardado, primero se escribe
+  const [pideTexto, setPideTexto] = useState(false);
+  const cambiarOferta = (activa: boolean) => {
+    if (cambio.isPending) return;
+    if (activa && !saludo.oferta.texto?.trim()) {
+      setPideTexto(true);
+      return;
+    }
+    setPideTexto(false);
+    guardar({ ...saludo, oferta: { ...saludo.oferta, activa } });
+  };
 
   return (
     <section aria-labelledby={`${id}-titulo`} className={CLASES_TARJETA}>
@@ -72,7 +84,10 @@ const ContenidoCumpleanos = ({ saludo }: { saludo: SaludoCumpleanos }) => {
           aria-labelledby={`${id}-titulo`}
           checked={mostrado.activo}
           aria-disabled={cambio.isPending || undefined}
-          onCheckedChange={(activo) => guardar({ ...saludo, activo })}
+          onCheckedChange={(activo) => {
+            if (!activo) setPideTexto(false);
+            guardar({ ...saludo, activo });
+          }}
           aria-describedby={[`${id}-descripcion`, error]
             .filter(Boolean)
             .join(' ')}
@@ -104,12 +119,18 @@ const ContenidoCumpleanos = ({ saludo }: { saludo: SaludoCumpleanos }) => {
           checked={mostrado.oferta.activa}
           disabled={!mostrado.activo}
           aria-disabled={cambio.isPending || undefined}
-          onCheckedChange={(activa) =>
-            guardar({ ...saludo, oferta: { ...saludo.oferta, activa } })
-          }
+          onCheckedChange={cambiarOferta}
           aria-describedby={error}
         />
       </div>
+      {mostrado.activo && (
+        <FormularioOferta
+          saludo={saludo}
+          pideTexto={pideTexto}
+          ocupado={cambio.isPending}
+          alGuardar={() => setPideTexto(false)}
+        />
+      )}
 
       <Separator />
 
