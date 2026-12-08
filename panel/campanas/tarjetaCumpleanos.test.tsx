@@ -183,6 +183,112 @@ describe('Saludo de cumpleaños (SCRUM-141)', () => {
     ]);
   });
 
+  it('E12-H5 FE · CA2 oferta opcional: sin texto guardado, activarla pide escribirlo y al guardarlo queda incluida', async () => {
+    const usuario = userEvent.setup();
+    const { cambios } = simularBackend({
+      ...SALUDO,
+      activo: true,
+      oferta: { activa: false, texto: null },
+    });
+    mostrar();
+
+    const oferta = await screen.findByRole('switch', {
+      name: 'Incluir oferta',
+    });
+    await usuario.click(oferta);
+
+    // No se envía nada: el backend rechazaría la oferta sin texto
+    expect(cambios).toEqual([]);
+    const campo = screen.getByRole('textbox', { name: 'Texto de la oferta' });
+    expect(campo).toHaveFocus();
+    expect(
+      screen.getByText(
+        'Escribe la oferta y guárdala para incluirla en el saludo.',
+      ),
+    ).toBeInTheDocument();
+
+    await usuario.type(campo, '  15 % en tu semana de cumpleaños ');
+    await usuario.click(screen.getByRole('button', { name: 'Guardar oferta' }));
+
+    await waitFor(() => expect(oferta).toBeChecked());
+    expect(cambios).toEqual([
+      {
+        ...cuerpo({ activo: true, ofertaActiva: true }),
+        oferta: { activa: true, texto: '15 % en tu semana de cumpleaños' },
+      },
+    ]);
+  });
+
+  it('E12-H5 FE · CA2 oferta opcional: con la oferta activa, cambiar el texto lo guarda sin apagarla', async () => {
+    const usuario = userEvent.setup();
+    const { cambios } = simularBackend({
+      ...SALUDO,
+      activo: true,
+      oferta: { activa: true, texto: '20 % en toda la tienda' },
+    });
+    mostrar();
+
+    const campo = await screen.findByRole('textbox', {
+      name: 'Texto de la oferta',
+    });
+    expect(campo).toHaveValue('20 % en toda la tienda');
+    await usuario.clear(campo);
+    await usuario.type(campo, 'Envío gratis');
+    await usuario.click(screen.getByRole('button', { name: 'Guardar oferta' }));
+
+    await waitFor(() => expect(cambios).toHaveLength(1));
+    expect(cambios[0].oferta).toEqual({ activa: true, texto: 'Envío gratis' });
+    expect(
+      screen.getByRole('switch', { name: 'Incluir oferta' }),
+    ).toBeChecked();
+  });
+
+  it('E12-H5 FE · CA2 oferta opcional: el texto vacío o el rechazo del backend se muestran junto al campo, sin perder lo escrito', async () => {
+    const usuario = userEvent.setup();
+    const { cambios } = simularBackend({ ...SALUDO, activo: true }, () =>
+      Response.json(
+        {
+          statusCode: 400,
+          message: 'El texto de la oferta debe tener hasta 1000 caracteres.',
+        },
+        { status: 400 },
+      ),
+    );
+    mostrar();
+
+    const campo = await screen.findByRole('textbox', {
+      name: 'Texto de la oferta',
+    });
+    await usuario.clear(campo);
+    await usuario.click(screen.getByRole('button', { name: 'Guardar oferta' }));
+
+    expect(
+      await screen.findByText('Escribe el texto de la oferta.'),
+    ).toBeInTheDocument();
+    expect(campo).toHaveAttribute('aria-invalid', 'true');
+    expect(cambios).toEqual([]);
+
+    await usuario.type(campo, 'Regalo sorpresa');
+    await usuario.click(screen.getByRole('button', { name: 'Guardar oferta' }));
+
+    expect(
+      await screen.findByText(
+        'El texto de la oferta debe tener hasta 1000 caracteres.',
+      ),
+    ).toBeInTheDocument();
+    expect(campo).toHaveValue('Regalo sorpresa');
+  });
+
+  it('E12-H5 FE · CA2 oferta opcional: con el saludo inactivo no se muestra el texto de la oferta', async () => {
+    simularBackend(SALUDO);
+    mostrar();
+
+    await screen.findByRole('switch', { name: 'Incluir oferta' });
+    expect(
+      screen.queryByRole('textbox', { name: 'Texto de la oferta' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('E12-H5 FE · cifras: muestra el asunto, los saludos del mes y la apertura que entrega el backend', async () => {
     simularBackend({ ...SALUDO, activo: true });
     mostrar();
