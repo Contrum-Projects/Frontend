@@ -42,7 +42,9 @@ Comprobado el 5-11-2026: el backend solo tiene `TIPOS_CAMPANA.CUMPLEANOS` y
 
 ## Notas de trabajo
 
-**8-12-2026 (rama `SCRUM-141-texto-oferta-cumpleanos`).** La oferta no se podía activar: el
+**8-12-2026 (rama `SCRUM-141-texto-oferta-cumpleanos`).** PR: https://github.com/Contrum-Projects/Frontend/pull/93
+
+La oferta no se podía activar: el
 backend exige su texto (`oferta.texto`, hasta 1000 caracteres) y la tarjeta no tenía dónde
 escribirlo, así que el `PUT` respondía 400.
 
